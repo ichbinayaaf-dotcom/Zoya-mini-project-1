@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Password Manager</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #121212;
+    color: white;
+    margin: 0;
+    padding: 20px;
+  }
+
+  h1 {
+    text-align: center;
+  }
+
+  .container {
+    max-width: 500px;
+    margin: auto;
+  }
+
+  input, select, button {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: none;
+    border-radius: 5px;
+  }
+
+  button {
+    background: #00adb5;
+    color: white;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #019ca3;
+  }
+
+  .output {
+    background: #1e1e1e;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 5px;
+    word-wrap: break-word;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Password Manager 🔐</h1>
+
+  <input type="text" id="app" placeholder="Enter app name">
+
+  <select id="choice">
+    <option value="1">All</option>
+    <option value="2">Punctuation + Numbers</option>
+    <option value="3">Punctuation + Letters</option>
+    <option value="4">Numbers + Letters</option>
+    <option value="5">Punctuation</option>
+    <option value="6">Numbers</option>
+    <option value="7">Letters</option>
+  </select>
+
+  <input type="number" id="length" placeholder="Password length">
+
+  <button onclick="generatePassword()">Generate Password</button>
+
+  <div class="output" id="result"></div>
+
+  <hr>
+
+  <button onclick="viewPasswords()">View Saved Passwords</button>
+  <div class="output" id="saved"></div>
+</div>
+
+<script>
+const letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const numbers = "0123456789";
+const punctuation = "!@#$%^&*()_+[]{}|;:,.<>?";
+
+const options = {
+  "1": letters + numbers + punctuation,
+  "2": punctuation + numbers,
+  "3": punctuation + letters,
+  "4": numbers + letters,
+  "5": punctuation,
+  "6": numbers,
+  "7": letters
+};
+
+function generatePassword() {
+  const app = document.getElementById("app").value;
+  const choice = document.getElementById("choice").value;
+  const length = document.getElementById("length").value;
+
+  if (!app || !length) {
+    alert("Fill all fields!");
+    return;
+  }
+
+  let chars = options[choice];
+  let password = "";
+
+  for (let i = 0; i < length; i++) {
+    password += chars[Math.floor(Math.random() * chars.length)];
+  }
+
+  document.getElementById("result").innerText = "Generated: " + password;
+
+  // Save to browser (like your txt file)
+  let data = JSON.parse(localStorage.getItem("passwords")) || [];
+  data.push({ app, password });
+  localStorage.setItem("passwords", JSON.stringify(data));
+}
+
+function viewPasswords() {
+  let data = JSON.parse(localStorage.getItem("passwords")) || [];
+
+  if (data.length === 0) {
+    document.getElementById("saved").innerText = "No saved passwords.";
+    return;
+  }
+
+  let output = "";
+  data.forEach(item => {
+    output += `App: ${item.app} | Password: ${item.password}\n`;
+  });
+
+  document.getElementById("saved").innerText = output;
+}
+
+function changePassword() {
+  let app = prompt("Enter app name to change password:");
+  let newPass = prompt("Enter new password:");
+
+  if (!app || !newPass) {
+    alert("Invalid input");
+    return;
+  }
+
+  let data = JSON.parse(localStorage.getItem("passwords")) || [];
+
+  let found = false;
+
+  data = data.map(item => {
+    if (item.app === app) {
+      found = true;
+      return { app: app, password: newPass };
+    }
+    return item;
+  });
+
+  if (!found) {
+    alert("App not found!");
+    return;
+  }
+
+  localStorage.setItem("passwords", JSON.stringify(data));
+  alert("Password updated!");
+}
+</script>
+
+</body>
+</html>
